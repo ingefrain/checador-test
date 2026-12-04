@@ -1,0 +1,723 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Referencia de diseño y casos de aceptación propuestos para revisión; no autorización de implementación.",
+  "date_local": "2026-12-03",
+  "timezone": "America/Mexico_City",
+  "baseline_url": "https://github.com/ingefrain/checador-test/blob/main/Benchmark_TaeConta_Checador_Acerca.md",
+  "evidence_legend": {
+    "comprobado": "Operación ejecutada y resultado observado",
+    "parcial": "Configuración/asignación comprobada, marcajes no probados",
+    "bloqueado": "No ejecutado por requisito o mecanismo no disponible",
+    "observado": "Interfaz/ayuda sin ejecución de la operación"
+  },
+  "policy_proposed": {
+    "late_tolerance_minutes": 0,
+    "breaks_count_as_work": false,
+    "night_anchor": "Fecha de entrada",
+    "payroll_automatic": false,
+    "derived_weekly_schedule_minutes": {
+      "H01": 2400,
+      "H02": 2100
+    },
+    "requires_review": true
+  },
+  "scenario_final": {
+    "workers": [
+      {
+        "name": "ENSAYO ACERCA T01",
+        "number": "ENS-T01",
+        "rfc": "PELJ800101ABC",
+        "source": "RFC ejemplo plantilla",
+        "start": "2026-12-01",
+        "schedule": 114,
+        "centre": 132
+      },
+      {
+        "name": "ENSAYO ACERCA T02",
+        "number": "ENS-T02",
+        "rfc": "ROMA920202XYZ",
+        "source": "RFC ejemplo plantilla",
+        "start": "2026-12-01",
+        "schedule": 115,
+        "centre": 133,
+        "salaryTestOnly": 500,
+        "periodicityTestOnly": "04"
+      }
+    ],
+    "schedules": [
+      {
+        "id": 114,
+        "name": "ENSAYO ACERCA H01 DIURNO",
+        "weekdays": "L-V",
+        "entry": "08:00",
+        "exit": "17:00",
+        "breakStart": "14:00",
+        "breakEnd": "15:00"
+      },
+      {
+        "id": 115,
+        "name": "ENSAYO ACERCA H02 NOCTURNO",
+        "weekdays": "L-V",
+        "entry": "22:00",
+        "exit": "06:00",
+        "breakStart": "02:00",
+        "breakEnd": "03:00"
+      }
+    ],
+    "centres": [
+      {
+        "id": 132,
+        "name": "ENSAYO ACERCA C01 NO OPERATIVO",
+        "lat": 0.1,
+        "lon": 0.1,
+        "radius": 100
+      },
+      {
+        "id": 133,
+        "name": "ENSAYO ACERCA C02 NO OPERATIVO",
+        "lat": 0.1,
+        "lon": 0.2,
+        "radius": 150
+      }
+    ],
+    "incidence": {
+      "id": 4081,
+      "worker": "ENS-T01",
+      "date": "2026-12-02",
+      "kind": "falta_justificada",
+      "note": "ENSAYO ACERCA: ausencia justificada ficticia para benchmarking. Sin efectos laborales, fiscales ni de pago.",
+      "attachment": "justificante_ficticio_T01.pdf",
+      "no_work_marks": true
+    },
+    "report": {
+      "name": "ENSAYO ACERCA REP01 ASISTENCIA",
+      "columns": 14,
+      "date_from": "2026-12-01",
+      "date_to": "2026-12-03",
+      "preview_rows": 1,
+      "csv_rows": 1
+    }
+  },
+  "planned_workers_not_created": [
+    "ENS-T03",
+    "ENS-T04",
+    "ENS-T05",
+    "ENS-T06"
+  ],
+  "operational_tests": [
+    {
+      "id": "A01",
+      "status": "comprobado",
+      "input": {
+        "name": "ENSAYO ACERCA T01",
+        "number": "ENS-T01",
+        "rfc": null
+      },
+      "operation": "Guardar alta individual; completar sólo RFC de ejemplo y guardar de nuevo.",
+      "observed": "RFC vacío rechazado. RFC de plantilla aceptado; se creó T01 sin salario, periodicidad o fecha. Luego se añadió fecha e información laboral.",
+      "expected_independent": "Requisitos explícitos y validaciones conservando datos capturados.",
+      "friction": "El formulario individual y la especificación de importación no exigen los mismos datos.",
+      "recommendation_acerca": "Alta mínima para asistencia y fiscalidad opcional."
+    },
+    {
+      "id": "A02",
+      "status": "comprobado",
+      "input": {
+        "file": "entradas/ensayo_centros.xlsx",
+        "rows": 2
+      },
+      "operation": "Previsualizar e importar.",
+      "observed": "Dos filas válidas y dos centros guardados, con radios de 100 y 150 metros.",
+      "expected_independent": "Previsualizar nombres, coordenadas, radios y total; conservarlos al guardar.",
+      "friction": "Las coordenadas son de ensayo; aceptación de marcaje dentro/fuera no probada.",
+      "recommendation_acerca": "Mantener mapa/radio y distinguir indeterminado de fuera de geocerca."
+    },
+    {
+      "id": "A03",
+      "status": "comprobado",
+      "input": {
+        "file": "entradas/ensayo_horario_nocturno.xlsx",
+        "rows": 1
+      },
+      "operation": "Previsualizar e importar horario.",
+      "observed": "1 válido,0 guardados. Error de método POST no soportado desde la propia interfaz.",
+      "expected_independent": "Previsualización consistente con guardado y fallo comprensible sin altas parciales.",
+      "friction": "La UI expone un mensaje técnico de ruta.",
+      "recommendation_acerca": "Validación del servidor antes de confirmar y mensajes recuperables."
+    },
+    {
+      "id": "A04",
+      "status": "comprobado",
+      "input": {
+        "schedule": "H02",
+        "entry": "22:00",
+        "exit": "06:00",
+        "break": "02:00-03:00",
+        "days": "L-V"
+      },
+      "operation": "Crear horario individual y consultar listado.",
+      "observed": "Dos horarios en total. H02 muestra cinco días activos y las horas 22:00, 06:00, 02:00 y 03:00.",
+      "expected_independent": "Persistencia y cruce de día explícito.",
+      "friction": "No se demostró el cálculo nocturno con datos reales de marcaje.",
+      "recommendation_acerca": "Rotular día siguiente y probar duración de extremo a extremo."
+    },
+    {
+      "id": "A05",
+      "status": "comprobado",
+      "input": {
+        "file": "entradas/ensayo_trabajadores_validacion.xlsx",
+        "rows": 5,
+        "preview_valid": 2,
+        "preview_missing_rfc": 3
+      },
+      "operation": "Cargar las dos filas válidas.",
+      "observed": "T02 guardado; T06 rechazado por RFC de T01; T03-T05 excluidos. Total final2.",
+      "expected_independent": "Balance completo: 1 guardada + 3 excluidas + 1 rechazada = 5 filas. No crear duplicados.",
+      "friction": "Duplicado no detectado en previsualización. Resumen posterior sólo cuenta filas procesadas.",
+      "recommendation_acerca": "Unificar errores y resultado por fila y ofrecer sólo reintento de rechazadas corregidas."
+    },
+    {
+      "id": "A06",
+      "status": "comprobado",
+      "input": {
+        "worker": "ENS-T02",
+        "before": {
+          "schedule": 114,
+          "centre": 132
+        },
+        "after": {
+          "schedule": 115,
+          "centre": 133
+        }
+      },
+      "operation": "Actualizar y reabrir ficha.",
+      "observed": "La asignación final H02/C02 persistió al reabrir la ficha.",
+      "expected_independent": "Guardar asignación y fecha de vigencia comprensible, conservando historia.",
+      "friction": "Vigencia/historia de marcajes no comprobada.",
+      "recommendation_acerca": "Asignaciones con efecto temporal visible."
+    },
+    {
+      "id": "A07",
+      "status": "comprobado",
+      "input": {
+        "workers": 2,
+        "attendance_records": 1,
+        "dates": [
+          "2026-12-01",
+          "2026-12-03"
+        ]
+      },
+      "operation": "Abrir período y alternar listado.",
+      "observed": "Sin períodos disponibles. Tablero diario bloqueado; listado muestra la falta sin período.",
+      "expected_independent": "Consultar asistencia diaria sin configurar nómina.",
+      "friction": "Dependencia de un período ausente.",
+      "recommendation_acerca": "Hoy/fechas como entrada habitual del panel."
+    },
+    {
+      "id": "A08",
+      "status": "comprobado",
+      "input": {
+        "incidence": 4081,
+        "schedule_hours_week": [
+          40,
+          35
+        ]
+      },
+      "operation": "Abrir detalle y estadísticas.",
+      "observed": "El detalle muestra Pendiente de salida; estadísticas muestra cero salidas pendientes. Faltas: 1, equivalente al 100% de un registro evaluable. Ambas metas son de 48 horas, con cero cumplidas y diferencia de -48 horas.",
+      "expected_independent": "Estados concordantes. Base de porcentajes y metas identificada.",
+      "friction": "Ausencia justificada mezclada con faltas generales; meta no coincide con horarios de ensayo.",
+      "recommendation_acerca": "Separar tipo de ausencia, condición de jornada y objetivo de trabajo."
+    },
+    {
+      "id": "A09",
+      "status": "comprobado",
+      "input": {
+        "name": "ENSAYO ACERCA REP01 ASISTENCIA",
+        "columns": 14,
+        "range": [
+          "2026-12-01",
+          "2026-12-03"
+        ]
+      },
+      "operation": "Guardar, previsualizar y exportar CSV.",
+      "observed": "Una definición guardada, una fila previsualizada y CSV de 14 columnas. La auditoría muestra creación, previsualización y exportación. La selección visible de columnas quedó en cero después de exportar y volvió a 14 al seleccionar la definición.",
+      "expected_independent": "Conservar definición y selección; coherencia entre vista y archivo.",
+      "friction": "Restablecimiento visual de columnas tras exportar.",
+      "recommendation_acerca": "Recibo de exportación y estado de formulario estable."
+    },
+    {
+      "id": "A10",
+      "status": "comprobado",
+      "input": {
+        "record": 4081,
+        "files": [
+          "reportes/asistencia_ensayo.xlsx",
+          "reportes/asistencia_ensayo.pdf",
+          "reportes/asistencia_dinamica_ensayo.csv"
+        ]
+      },
+      "operation": "Descargar y contrastar archivos.",
+      "observed": "Excel: dos hojas y 15 columnas de detalle. PDF: dos páginas. CSV: 14 columnas. Cada formato incluye una fila. PDF muestra comida de 14:00 a 15:00; Excel y CSV no tienen registro de descanso.",
+      "expected_independent": "Mismos hechos y cálculos en todos los formatos; previsto y registrado separados.",
+      "friction": "Sucursal del PDF: '-'. Excel: 'Todas las ubicaciones'. CSV: centro asignado C01. Excel y CSV presentan estado Falta sin distinguir la justificación.",
+      "recommendation_acerca": "Pruebas de reconciliación semántica entre pantalla y exportaciones."
+    }
+  ],
+  "jornada_tests": [
+    {
+      "id": "J01",
+      "title": "Jornada completa",
+      "worker": "ENS-T01",
+      "status_taeconta": "bloqueado",
+      "input": {
+        "schedule": "H01",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T14:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T15:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-01T17:00:00-06:00",
+            "centre": "C01"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "expected_independent": {
+        "worked_minutes": 480,
+        "break_minutes": 60,
+        "late_minutes": 0,
+        "complete": true
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Mostrar hechos, descanso y duración calculada, además del comprobante.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J02",
+      "title": "Retardo",
+      "worker": "ENS-T02",
+      "status_taeconta": "bloqueado",
+      "input": {
+        "schedule": "H01",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:12:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T14:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T15:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-01T17:00:00-06:00",
+            "centre": "C01"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "expected_independent": {
+        "worked_minutes": 468,
+        "break_minutes": 60,
+        "late_minutes": 12,
+        "complete": true
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Mostrar minutos y regla de tolerancia aplicada; no convertirlos automáticamente en sanción.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J03",
+      "title": "Salida anticipada",
+      "worker": "ENS-T03",
+      "status_taeconta": "bloqueado",
+      "input": {
+        "schedule": "H01",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T14:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T15:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-01T16:30:00-06:00",
+            "centre": "C01"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "expected_independent": {
+        "worked_minutes": 450,
+        "early_minutes": 30,
+        "complete": true
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Separar salida anticipada de registro incompleto y de incidencia revisada.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J04",
+      "title": "Descanso fijo",
+      "worker": "ENS-T01",
+      "status_taeconta": "parcial",
+      "input": {
+        "schedule": "H01",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T14:05:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T15:05:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-01T17:00:00-06:00",
+            "centre": "C01"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "Horario H01 y descanso previsto guardados. Los eventos propuestos no se registraron.",
+      "expected_independent": {
+        "worked_minutes": 480,
+        "break_minutes": 60,
+        "actual_break_start": "14:05",
+        "actual_break_end": "15:05",
+        "scheduled_break_start": "14:00",
+        "scheduled_break_end": "15:00"
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Conservar los horarios reales del descanso aunque se aparten del previsto.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J05",
+      "title": "Descansos múltiples",
+      "worker": "ENS-T03",
+      "status_taeconta": "bloqueado",
+      "input": {
+        "schedule": "H01",
+        "policy_override": "Se permiten dos descansos intencionales.",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T10:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T10:10:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T14:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T15:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-01T17:00:00-06:00",
+            "centre": "C01"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "Se inspeccionó modo libre y asuntos intermedios; no se guardó un tercer horario ni se registraron descansos.",
+      "expected_independent": {
+        "worked_minutes": 470,
+        "break_minutes": 70,
+        "break_count": 2
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Representar pares de descansos con su duración y conservar todos los eventos.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J06",
+      "title": "Jornada incompleta",
+      "worker": "ENS-T04",
+      "status_taeconta": "bloqueado",
+      "input": {
+        "schedule": "H01",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:00:00-06:00",
+            "centre": "C01"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "expected_independent": {
+        "complete": false,
+        "pending_exit": true,
+        "final_worked_minutes": null,
+        "synthetic_exit": false
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "No inventar salida ni presentar una duración cerrada como confirmada.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J07",
+      "title": "Falta justificada",
+      "worker": "ENS-T01",
+      "status_taeconta": "comprobado",
+      "input": {
+        "date": "2026-12-02",
+        "events": [],
+        "reason": "ENSAYO ACERCA: ausencia justificada ficticia para benchmarking. Sin efectos laborales, fiscales ni de pago.",
+        "attachment": "justificante_ficticio_T01.pdf"
+      },
+      "operation": "Registrar falta justificada por formulario, abrir detalle, consultar y exportar.",
+      "observed": "Registro 4081 guardado. Motivo/adjunto conservados. Listado, CSV y Excel: Falta; detalle: Pendiente de salida; estadísticas: 0 salidas pendientes y 1 falta. CSV/Excel sin horas de descanso, PDF 14:00/15:00.",
+      "expected_independent": {
+        "attendance_kind": "ausencia_justificada",
+        "pending_exit": false,
+        "synthetic_work_events": false,
+        "final_worked_minutes": null,
+        "credit_minutes": "Según política explícita, separado de los marcajes"
+      },
+      "friction": "Estado Falta sin diferenciación; detalle Pendiente de salida sin entrada; PDF muestra descanso previsto sin indicar su origen.",
+      "recommendation_acerca": "Distinguir tipo de ausencia y estado de jornada en todas las vistas y exportaciones.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J08",
+      "title": "Tiempo adicional",
+      "worker": "ENS-T05",
+      "status_taeconta": "bloqueado",
+      "input": {
+        "schedule": "H01",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T14:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T15:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-01T18:00:00-06:00",
+            "centre": "C01"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "expected_independent": {
+        "worked_minutes": 540,
+        "additional_minutes": 60,
+        "pay_authorized": false
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Mostrar tiempo adicional separado de autorización, ajuste o pago.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J09",
+      "title": "Cambio de centro",
+      "worker": "ENS-T02",
+      "status_taeconta": "parcial",
+      "input": {
+        "before": {
+          "schedule": "H01",
+          "centre": "C01"
+        },
+        "change": {
+          "effective": "2026-12-02",
+          "centre": "C02",
+          "schedule": "H02"
+        },
+        "historical_events_proposed": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T08:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-01T14:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-01T15:00:00-06:00",
+            "centre": "C01"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-01T17:00:00-06:00",
+            "centre": "C01"
+          }
+        ],
+        "next_night_events_proposed": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-02T22:00:00-06:00",
+            "centre": "C02"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-03T02:00:00-06:00",
+            "centre": "C02"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-03T03:00:00-06:00",
+            "centre": "C02"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-03T06:00:00-06:00",
+            "centre": "C02"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "Se comprobó cambio de asignación H01/C01 a H02/C02 y persistencia al reabrir. No había marcajes históricos; no se verificó vigencia ni conservación de centro histórico.",
+      "expected_independent": {
+        "old_events_keep_centre": "C01",
+        "new_events_centre": "C02",
+        "change_effective_date_required": true
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Separar centro asignado actual, centro del evento y vigencias.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    },
+    {
+      "id": "J10",
+      "title": "Jornada nocturna",
+      "worker": "ENS-T06",
+      "status_taeconta": "parcial",
+      "input": {
+        "schedule": "H02",
+        "events": [
+          {
+            "kind": "entrada",
+            "at": "2026-12-01T22:00:00-06:00",
+            "centre": "C02"
+          },
+          {
+            "kind": "inicio_descanso",
+            "at": "2026-12-02T02:00:00-06:00",
+            "centre": "C02"
+          },
+          {
+            "kind": "regreso_descanso",
+            "at": "2026-12-02T03:00:00-06:00",
+            "centre": "C02"
+          },
+          {
+            "kind": "salida",
+            "at": "2026-12-02T06:00:00-06:00",
+            "centre": "C02"
+          }
+        ]
+      },
+      "operation": "Propuesta para reproducción futura: registrar los eventos indicados y consultar jornada, estadísticas y reporte.",
+      "observed": "Se guardó H02 con 22:00/06:00 y descanso 02:00/03:00. La importación falló y se usó alta individual. No se comprobaron cálculos con marcajes.",
+      "expected_independent": {
+        "worked_minutes": 420,
+        "elapsed_minutes": 480,
+        "break_minutes": 60,
+        "jornada_count": 1,
+        "day_anchor": "2026-12-01"
+      },
+      "friction": "No se encontró captura manual/importación histórica/simulación de marcajes en las interfaces ordinarias revisadas. No se eludieron verificaciones.",
+      "recommendation_acerca": "Mostrar fechas de inicio y fin, y mantener una sola jornada al cruzar medianoche.",
+      "acceptance_status": "propuesto_pendiente_de_aprobacion"
+    }
+  ],
+  "evidence_files": {
+    "excel": {
+      "path": "reportes/asistencia_ensayo.xlsx",
+      "sheets": [
+        "Indicadores",
+        "Detalle Asistencias"
+      ],
+      "detail_range": "A1:O2"
+    },
+    "pdf": {
+      "path": "reportes/asistencia_ensayo.pdf",
+      "pages": 2
+    },
+    "csv": {
+      "path": "reportes/asistencia_dinamica_ensayo.csv",
+      "rows_with_header": 2,
+      "columns": 14
+    }
+  },
+  "limits": {
+    "additional_provider_test_rfcs_needed": 4,
+    "manual_mark_channel_found": false,
+    "actual_biometric_enrolment": false,
+    "actual_device_location": false,
+    "deleted_records": 0,
+    "changes_to_acerca": false
+  }
+}

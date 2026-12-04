@@ -1,0 +1,12 @@
+TaeConta - Etapa 2
+
+El informe complementa el antecedente de GitHub.
+casos_aceptacion_acerca.json contiene 10 pruebas operativas y 10 escenarios de jornada, con evidencia, expectativas y estado de comprobacion.
+Las expectativas de jornada son propuestas para revisar en Acerca. No autorizan implementacion.
+
+Entradas: copias de plantillas con datos ficticios. La entrada de horarios fallo al guardar en TaeConta. La entrada de trabajadores tiene tres filas sin RFC y una con RFC duplicado, intencionalmente, para validar errores.
+Reportes: archivos originales descargados tras registrar una falta justificada de ensayo.
+No reimportar los archivos automaticamente: en TaeConta ya permanecen 2 trabajadores, 2 horarios, 2 centros, 1 falta justificada y 1 definicion de reporte.
+Los 4 trabajadores restantes no se guardaron por falta de mas RFC de ensayo admitidos por el proveedor.
+
+No se borraron registros ni se modifico Acerca.
